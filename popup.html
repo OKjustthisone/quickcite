@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickCite</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M9 5.5h10.1L24 10.4v16.1H9V5.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M19 5.5v5h5M12.5 16h8M12.5 20h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="m21.2 19.2 1.5 1.5 3.3-3.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">QuickCite</div>
+          <div class="brand-subtitle">biomedical reference companion</div>
+        </div>
+      </div>
+      <button class="icon-button" id="settingsButton" title="格式与偏好设置" aria-label="打开设置">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0L6.2 6.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.74v.5a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.55"/></svg>
+      </button>
+    </header>
+
+    <main class="page-shell">
+      <div id="loadingState" class="loading-state">
+        <div class="loading-orbit"></div>
+        <div>
+          <strong>正在识别当前页面</strong>
+          <span>读取期刊元数据与 DOI / PMID…</span>
+        </div>
+      </div>
+
+      <section id="errorState" class="empty-state hidden">
+        <div class="empty-icon">⌁</div>
+        <h2>暂时无法读取此页面</h2>
+        <p id="errorText">这可能是 Chrome 系统页面、扩展商店页面或受限 PDF。</p>
+        <button class="secondary-button" id="retryButton">重新识别</button>
+      </section>
+
+      <div id="recordState" class="hidden">
+        <section class="preview-card">
+          <div class="preview-heading">
+            <div>
+              <span class="eyebrow">生成结果</span>
+              <span class="preview-format" id="previewFormat">APA 7th</span>
+            </div>
+            <span class="live-label"><span></span>实时更新</span>
+          </div>
+          <textarea id="citationPreview" readonly spellcheck="false" aria-label="生成的引用"></textarea>
+          <div class="action-row">
+            <button class="primary-button" id="copyButton">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.8"/></svg>
+              复制引用
+            </button>
+            <button class="secondary-button" id="saveButton">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4.5h11.2L19 7.3v12.2H5V4.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 4.5v5h7v-5M8.5 19.5v-5h7v5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              存入文库
+            </button>
+            <button class="download-button" id="downloadButton" title="按上方选定格式下载">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="download-hint">下载格式跟随上方选择：<span id="downloadExtension">.txt</span></div>
+        </section>
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">文献字段</span>
+            <span class="section-note">可在生成前修正</span>
+          </div>
+        </div>
+
+        <section class="fields-card">
+          <label class="field field-wide">
+            <span>题名</span>
+            <input data-field="title" type="text" autocomplete="off" placeholder="Article title">
+          </label>
+          <label class="field field-wide">
+            <span>作者 <em>用分号分隔</em></span>
+            <input data-field="authors" type="text" autocomplete="off" placeholder="Zhang Wei; Smith John">
+          </label>
+          <label class="field field-wide">
+            <span>期刊 / 出版物</span>
+            <input data-field="journal" type="text" autocomplete="off" placeholder="Nature Medicine">
+          </label>
+          <label class="field field-wide">
+            <span>杂志缩写</span>
+            <input data-field="journalAbbr" type="text" autocomplete="off" placeholder="Nat Med">
+          </label>
+          <label class="field">
+            <span>年份</span>
+            <input data-field="year" type="text" inputmode="numeric" autocomplete="off" placeholder="2025">
+          </label>
+          <label class="field">
+            <span>月份</span>
+            <input data-field="month" type="text" autocomplete="off" placeholder="Nov 或 11">
+          </label>
+          <label class="field">
+            <span>卷</span>
+            <input data-field="volume" type="text" autocomplete="off" placeholder="31">
+          </label>
+          <label class="field">
+            <span>期</span>
+            <input data-field="issue" type="text" autocomplete="off" placeholder="4">
+          </label>
+          <label class="field">
+            <span>页码</span>
+            <input data-field="pages" type="text" autocomplete="off" placeholder="123–130">
+          </label>
+          <label class="field field-wide">
+            <span>DOI</span>
+            <input data-field="doi" type="text" autocomplete="off" placeholder="10.1038/s41591-025-00000-0">
+          </label>
+          <div class="identifier-row">
+            <label class="field">
+              <span>PMID</span>
+              <input data-field="pmid" type="text" inputmode="numeric" autocomplete="off" placeholder="12345678">
+            </label>
+            <label class="field">
+              <span>PMCID</span>
+              <input data-field="pmcid" type="text" autocomplete="off" placeholder="PMC1234567">
+            </label>
+          </div>
+        </section>
+
+        <section class="style-section">
+          <div class="section-heading compact-heading">
+            <div>
+              <span class="eyebrow">输出格式</span>
+              <span class="section-note" id="formatDescription">生物医学常用编号制</span>
+            </div>
+            <button class="text-button" id="optionsLink">管理格式</button>
+          </div>
+          <div class="format-select-wrap">
+            <select id="formatSelect" aria-label="选择引用格式"></select>
+            <span class="select-chevron">⌄</span>
+          </div>
+        </section>
+
+        <section class="history-section" id="historySection">
+          <div class="section-heading compact-heading">
+            <div>
+              <span class="eyebrow">最近存入</span>
+              <span class="section-note">仅保存在本机</span>
+            </div>
+            <button class="text-button" id="viewLibraryButton">查看全部</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script src="citation-core.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

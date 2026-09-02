@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "QuickCite · 生物医学文献引用",
+  "version": "0.1.0",
+  "description": "一键识别当前网页文献，生成、复制和导出多种引用格式。",
+  "icons": {
+    "16": "icons/quickcite-16.png",
+    "32": "icons/quickcite-32.png",
+    "48": "icons/quickcite-48.png",
+    "128": "icons/quickcite-128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "downloads",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.crossref.org/*",
+    "https://eutils.ncbi.nlm.nih.gov/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "用 QuickCite 引用此文献",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/quickcite-16.png",
+      "32": "icons/quickcite-32.png"
+    }
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["citation-core.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "minimum_chrome_version": "102"
+}

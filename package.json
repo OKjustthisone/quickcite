@@ -1,0 +1,10 @@
+{
+  "name": "quickcite",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A dependency-free Manifest V3 biomedical citation extension.",
+  "scripts": {
+    "test": "node test-core.mjs",
+    "check": "node validate-extension.mjs"
+  }
+}

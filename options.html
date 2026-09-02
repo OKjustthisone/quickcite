@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickCite 设置</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <header class="settings-header">
+      <div class="header-inner">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M9 5.5h10.1L24 10.4v16.1H9V5.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 5.5v5h5M12.5 16h8M12.5 20h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m21.2 19.2 1.5 1.5 3.3-3.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <div class="brand-name">QuickCite</div>
+            <div class="brand-subtitle">格式与偏好设置</div>
+          </div>
+        </div>
+        <div class="header-status" id="saveStatus">所有设置保存在本机</div>
+      </div>
+    </header>
+
+    <main class="settings-shell">
+      <section class="hero">
+        <div class="eyebrow">WORKFLOW SETTINGS</div>
+        <h1>让每一次引用都符合你的工作流。</h1>
+        <p>QuickCite 优先从当前页面读取元数据；识别到 DOI 或 PMID 时，可选用 Crossref / PubMed 公共数据补全字段。</p>
+      </section>
+
+      <div class="settings-grid">
+        <section class="settings-card format-card">
+          <div class="card-heading">
+            <div><span class="eyebrow">01 / DEFAULT STYLE</span><h2>默认引用格式</h2></div>
+          </div>
+          <label class="select-label" for="defaultFormat">打开 QuickCite 时优先使用</label>
+          <div class="select-wrap"><select id="defaultFormat"></select><span>⌄</span></div>
+          <div class="style-grid" id="styleGrid"></div>
+        </section>
+
+        <section class="settings-card custom-card">
+          <div class="card-heading">
+            <div><span class="eyebrow">02 / CUSTOM TEMPLATE</span><h2>自定义引用格式</h2></div>
+          </div>
+          <p class="card-intro">用字段占位符组合你的格式。未知字段会自动留空，适合实验记录、基金申请或组内模板。</p>
+          <textarea id="customFormat" spellcheck="false" aria-label="自定义引用格式"></textarea>
+          <div class="template-actions">
+            <button type="button" class="import-button" id="importFormatButton">导入格式</button>
+            <input id="customFormatFile" type="file" accept=".txt,.text,.json,text/plain,application/json" hidden>
+            <span>支持纯文本模板或包含 <code>customFormat</code> / <code>template</code> 的 JSON</span>
+          </div>
+          <div class="token-label">插入字段</div>
+          <div class="token-list" id="tokenList"></div>
+          <div class="template-example"><span>示例</span><code>{{authorsApa}} ({{year}} {{month}}). {{title}}. {{journalAbbr}}. {{doiUrl}}</code></div>
+        </section>
+
+        <section class="settings-card behavior-card">
+          <div class="card-heading">
+            <div><span class="eyebrow">03 / BEHAVIOR</span><h2>识别偏好</h2></div>
+          </div>
+          <label class="toggle-row">
+            <span><strong>自动补全 DOI / PMID</strong><small>识别到标识符后，通过公共 Crossref / PubMed 接口补齐作者、期刊、卷期和页码。</small></span>
+            <input type="checkbox" id="autoEnrich"><i></i>
+          </label>
+          <label class="toggle-row">
+            <span><strong>在自定义格式中提供访问日期</strong><small>占位符 <code>{{accessDate}}</code> 默认使用当前日期。</small></span>
+            <input type="checkbox" id="includeAccessDate"><i></i>
+          </label>
+          <div class="privacy-note"><span>⌁</span><p>页面元数据在本机解析。只有在开启自动补全且存在 DOI / PMID 时，QuickCite 才会请求对应公共接口；不会上传你的浏览历史。</p></div>
+        </section>
+
+        <section class="settings-card library-card">
+          <div class="card-heading">
+            <div><span class="eyebrow">04 / LOCAL LIBRARY</span><h2>本机文库</h2></div>
+          </div>
+          <div class="library-row"><div><strong id="historyCount">0 条已保存</strong><small>引用记录仅存储在当前 Chrome 配置文件。</small></div><button class="danger-button" id="clearHistory">清空文库</button></div>
+        </section>
+      </div>
+
+      <footer class="settings-footer">
+        <span>QuickCite 0.1.0 · built for biomedical reading</span>
+        <button class="save-button" id="saveButton">保存设置</button>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="citation-core.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
